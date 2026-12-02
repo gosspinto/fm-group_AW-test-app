@@ -5,7 +5,7 @@ dates, costs, sensitivity inputs), change the same values here and nothing else.
 """
 
 # ---- Brand -----------------------------------------------------------------------
-FIRM_NAME = "Alvorada Investments"            # Fictional firm name: replace with your group's choice
+FIRM_NAME = "Group AW's Investments"           
 FUND_NAME = "ESG Balanced Portfolio"          # Must match the prospectus
 TAGLINE = "Invest in companies leading on sustainability, without betting on a single region."
 NOTEBOOK_TABLE = "the main performance table"  # e.g. "Table 2", where users can compare the numbers
