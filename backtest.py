@@ -4,6 +4,8 @@ port_return, to_monthly, monthly_risk_free and performance are the same function
 section 3 of the group's notebook, so the app and the notebook give the same numbers.
 If the notebook's functions change, copy the change here.
 """
+import itertools
+
 import numpy as np
 import pandas as pd
 
@@ -95,17 +97,39 @@ def rescale(weights, new_equity_share, bonds):
     return w.to_dict()
 
 
-# ---- Extra calculations for the app's savings view ----------------------------------
+# ---- Alternative equity weightings (same as Part B of the notebook) ----------------------
 
-def grow_savings(level, initial, monthly):
-    """Value of savings invested in something whose level is `level` (a portfolio index,
-    or a price index): `initial` on the first date, then `monthly` at every later month-end.
-    Each payment buys units at that date's level; value = units held x level."""
-    payments = pd.Series(float(monthly), index=level.index)
-    payments.iloc[0] = float(initial)
-    units = (payments / level).cumsum()
-    return units * level
+def gmv_grid(train, step):
+    """Long-only weights for the columns of `train` (the equity ETFs), in whole steps of
+    `step` and adding up to 1, with the lowest volatility over the training returns."""
+    n_steps = round(1 / step)
+    combos = np.array([c for c in itertools.product(range(n_steps + 1), repeat=train.shape[1])
+                       if sum(c) == n_steps]) / n_steps
+    vols = (train.to_numpy() @ combos.T).std(axis=0)   # Volatility of every combination at once
+    return dict(zip(train.columns, combos[vols.argmin()]))
 
+
+def split_equity(sizes, equity_share, bond):
+    """Equity part split in proportion to `sizes` (a dict by ticker), the rest in the bond."""
+    sizes = pd.Series(sizes, dtype=float)
+    w = equity_share * sizes / sizes.sum()
+    w[bond] = 1 - equity_share
+    return w.to_dict()
+
+
+def test_start_date(prices, returns, freq, training_days):
+    """First rebalance date with `training_days` daily returns before it: the start of a
+    back-test whose weights are estimated on past data only (as in Part B of the notebook)."""
+    if len(returns) < training_days:
+        raise ValueError(f"Need {training_days} daily returns shared by all ETFs.")
+    period_ends = prices.groupby(prices.index.to_period(freq)).tail(1).index[:-1]
+    eligible = period_ends[period_ends >= returns.index[training_days - 1]]
+    if len(eligible) == 0:
+        raise ValueError(f"Need a period end with {training_days} daily returns before it.")
+    return eligible[0]
+
+
+# ---- Extra calculations for the app ----------------------------------------------------
 
 def drawdowns(values):
     """Fall from the previous peak at each date (0 = at a new high, -0.10 = 10% below it)."""

@@ -1,31 +1,31 @@
 # ESG Balanced Portfolio: interactive back-test
 
-A Streamlit app for the 2270 Financial Modeling group assignment. It replays 2019-2026 with real
-market data to show what our ESG portfolio (US, European and Japanese ESG equity ETFs plus a euro
-ESG corporate bond ETF) would have done with an investor's money.
+A Streamlit app for the 2270 Financial Modeling group assignment, presented as the client page of
+a (fictional) asset manager. It replays 2019-2026 with real market data to show what our ESG
+portfolio (MSCI SRI equity ETFs for the US, Europe and Japan, plus an ESG euro corporate bond ETF)
+would have done with an investor's money.
 
 The user chooses:
 
-- **How much to invest**: an amount at the start and, optionally, an amount every month
+- **Amount invested**
 - **Equity share** (0% to 100%): how much risk to take; the rest is in the bond ETF
+- **How the equity part is split**: equal weights (our strategy), minimum variance (GMV),
+  market-cap weighted or book-value weighted, as in the sensitivity analysis of the notebook
 - *Advanced*: rebalancing frequency, transaction cost and benchmark
 
-The app shows:
-
-- The value of the investment in euros against the benchmark, cash earning the ECB deposit rate,
-  and the amount needed to keep up with inflation, also in purchasing-power terms
-- How much prices rose and what that did to money kept as cash
-- Falls from the previous peak, the worst 12 months and the share of losing months
-- For every 1-, 3- and 5-year holding period, how often the portfolio beat cash and inflation
-- The six performance measures from the prospectus, the target weights and a CSV download
+The app shows the value of the investment against the benchmark, cash at the ECB deposit rate and
+the amount needed to keep up with euro-area inflation; falls from the previous peak and other risk
+figures; how often each 1-, 3- and 5-year holding period beat cash and inflation; the six
+performance measures from the prospectus; the target weights; and a CSV download.
 
 **Live app:** _add the streamlit.app link here_
 
 ## Consistency with the notebook
 
-The calculations in `backtest.py` are the same functions as in section 3 of our notebook, and
-`config.py` holds the same settings. With the default settings ("These are the prospectus
-settings" banner), the app's table matches the main performance table in the prospectus.
+The calculations in `backtest.py` are the same functions as in our notebook, and `config.py` holds
+the same settings. With the default settings, the app's table matches Part A of the notebook (the
+main performance table). With another equity split and otherwise default settings, it matches the
+corresponding row of the sensitivity analysis (Part B). A green banner says when this is the case.
 
 ## Files
 
@@ -33,7 +33,8 @@ settings" banner), the app's table matches the main performance table in the pro
 |---|---|
 | `app.py` | The Streamlit page: controls, charts and tables |
 | `backtest.py` | The back-test and performance functions (same as the notebook) |
-| `config.py` | All settings and texts: ETFs, weights, benchmarks, dates, costs, data series, intro texts |
+| `config.py` | All settings and texts: firm and fund names, intro texts, ETFs, weights, benchmarks, dates, costs, data series, sensitivity inputs |
+| `.streamlit/config.toml` | The colour theme |
 | `requirements.txt` | Python packages the app needs |
 
 ## Run it on your own computer
