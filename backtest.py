@@ -93,3 +93,42 @@ def rescale(weights, new_equity_share, bonds):
     w[~is_bond] = w[~is_bond] / w[~is_bond].sum() * new_equity_share
     w[is_bond] = w[is_bond] / w[is_bond].sum() * (1 - new_equity_share)
     return w.to_dict()
+
+
+# ---- Extra calculations for the app's savings view ----------------------------------
+
+def grow_savings(level, initial, monthly):
+    """Value of savings invested in something whose level is `level` (a portfolio index,
+    or a price index): `initial` on the first date, then `monthly` at every later month-end.
+    Each payment buys units at that date's level; value = units held x level."""
+    payments = pd.Series(float(monthly), index=level.index)
+    payments.iloc[0] = float(initial)
+    units = (payments / level).cumsum()
+    return units * level
+
+
+def drawdowns(values):
+    """Fall from the previous peak at each date (0 = at a new high, -0.10 = 10% below it)."""
+    return values / values.cummax() - 1
+
+
+def holding_periods(index_level, cash_level, price_level, horizons):
+    """For every holding period of each length (in months) that fits in the sample, the share
+    of start dates where the portfolio beat cash, beat inflation, or ended with a loss.
+    One lump sum per window; windows overlap."""
+    rows = {}
+    for months in horizons:
+        if len(index_level) <= months:
+            continue
+        # Return of a window that starts at each month-end and lasts `months` months
+        port = (index_level.shift(-months) / index_level - 1).dropna()
+        cash = (cash_level.shift(-months) / cash_level - 1).dropna()
+        prices = (price_level.shift(-months) / price_level - 1).dropna()
+        label = "1 year" if months == 12 else f"{months // 12} years"
+        rows[label] = {
+            "Beat cash (%)": 100 * (port > cash).mean(),
+            "Beat inflation (%)": 100 * (port > prices).mean(),
+            "Ended with a loss (%)": 100 * (port < 0).mean(),
+            "Number of periods": len(port),
+        }
+    return pd.DataFrame(rows).T

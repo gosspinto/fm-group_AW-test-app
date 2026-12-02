@@ -1,16 +1,23 @@
 # ESG Balanced Portfolio: interactive back-test
 
-A Streamlit app for the 2270 Financial Modeling group assignment. It back-tests our ESG portfolio
-(US, European and Japanese ESG equity ETFs plus a euro ESG corporate bond ETF) and lets the user
-change the main assumptions:
+A Streamlit app for the 2270 Financial Modeling group assignment. It replays 2019-2026 with real
+market data to show what our ESG portfolio (US, European and Japanese ESG equity ETFs plus a euro
+ESG corporate bond ETF) would have done with an investor's money.
 
-- **Equity share** (0% to 100%): how much risk the investor takes; the rest is in the bond ETF
-- **Rebalancing** frequency: monthly, quarterly, yearly or never
-- **Transaction cost** per euro traded
-- **Benchmark**: ESG benchmark (MSCI World SRI + bonds), S&P 500 or MSCI World
+The user chooses:
 
-For each choice it shows the cumulative performance against the benchmark (both starting at 1),
-the six performance measures from the prospectus, and the target weights.
+- **How much to invest**: an amount at the start and, optionally, an amount every month
+- **Equity share** (0% to 100%): how much risk to take; the rest is in the bond ETF
+- *Advanced*: rebalancing frequency, transaction cost and benchmark
+
+The app shows:
+
+- The value of the investment in euros against the benchmark, cash earning the ECB deposit rate,
+  and the amount needed to keep up with inflation, also in purchasing-power terms
+- How much prices rose and what that did to money kept as cash
+- Falls from the previous peak, the worst 12 months and the share of losing months
+- For every 1-, 3- and 5-year holding period, how often the portfolio beat cash and inflation
+- The six performance measures from the prospectus, the target weights and a CSV download
 
 **Live app:** _add the streamlit.app link here_
 
@@ -26,7 +33,7 @@ settings" banner), the app's table matches the main performance table in the pro
 |---|---|
 | `app.py` | The Streamlit page: controls, charts and tables |
 | `backtest.py` | The back-test and performance functions (same as the notebook) |
-| `config.py` | All settings: ETFs, weights, benchmarks, dates, costs, risk-free series |
+| `config.py` | All settings and texts: ETFs, weights, benchmarks, dates, costs, data series, intro texts |
 | `requirements.txt` | Python packages the app needs |
 
 ## Run it on your own computer
@@ -37,7 +44,7 @@ streamlit run app.py
 ```
 
 The app opens in your browser at http://localhost:8501. Prices come from Yahoo Finance
-(`yfinance`) and the risk-free rate from FRED, both downloaded when the app starts; there are
+(`yfinance`); the risk-free rate and euro-area inflation (HICP) come from FRED, both downloaded when the app starts; there are
 no data files.
 
 ## Deploy on Streamlit Community Cloud
