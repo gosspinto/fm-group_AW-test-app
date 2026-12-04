@@ -18,7 +18,7 @@ the amount needed to keep up with euro-area inflation; falls from the previous p
 figures; how often each 1-, 3- and 5-year holding period beat cash and inflation; the six
 performance measures from the prospectus; the target weights; and a CSV download.
 
-**Live app:** _add the streamlit.app link here_
+**Live app:** https://groupaw-esg-portfolio.streamlit.app/
 
 ## Consistency with the notebook
 
